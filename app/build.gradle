@@ -9,13 +9,14 @@ android {
         applicationId "com.jiangdg.ausbc"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.versionTarget
+        ndkVersion rootProject.ext.ndkVersion
         versionCode rootProject.ext.versionCode
         versionName rootProject.ext.versionNameString
 
         multiDexEnabled true
 
         ndk{
-            abiFilters 'armeabi-v7a','arm64-v8a'
+            abiFilters 'armeabi-v7a','arm64-v8a', "x86", "x86_64"
         }
     }
     buildTypes {
@@ -31,12 +32,13 @@ android {
     }
 
     kotlinOptions {
-        jvmTarget = '1.8'
+        jvmTarget = JavaVersion.VERSION_11
     }
 
     buildFeatures {
         viewBinding true
     }
+    namespace 'com.jiangdg.demo'
 
     // libuvc module should need set local.properties
     // eg: ndk.dir=D\:\\Developer\\Environment\\AndroidSdks\\ndk\\21.0.6113669
@@ -64,6 +66,13 @@ dependencies {
     implementation "com.github.bumptech.glide:okhttp3-integration:4.10.0"
     implementation "com.zlc.glide:webpdecoder:1.6.4.9.0"
     implementation 'com.tencent:mmkv:1.2.12'
+
+    // 添加 multidex 依赖
+    implementation 'androidx.multidex:multidex:2.0.1'
+    
+    implementation 'junit:junit:4.13.2'
+
+    androidTestImplementation 'androidx.test.ext:junit:1.1.2'
 
     // For debug online
     implementation project(':libausbc')

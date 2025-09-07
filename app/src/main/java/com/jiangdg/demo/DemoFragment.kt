@@ -500,12 +500,12 @@ class DemoFragment : CameraFragment(), View.OnClickListener, CaptureMediaView.On
         var selectedIndex: Int = -1
         for (index in (0 until usbDeviceList.size)) {
             val dev = usbDeviceList[index]
-            val devName = if (Build.VERSION.SDK_INT >=Build.VERSION_CODES.LOLLIPOP && !dev.productName.isNullOrEmpty()) {
+            val devName = if (!dev.productName.isNullOrEmpty()) {
                 "${dev.productName}(${curDevice?.deviceId})"
             } else {
                 dev.deviceName
             }
-            val curDevName = if (Build.VERSION.SDK_INT >=Build.VERSION_CODES.LOLLIPOP && !curDevice?.productName.isNullOrEmpty()) {
+            val curDevName = if (!curDevice?.productName.isNullOrEmpty()) {
                 "${curDevice!!.productName}(${curDevice.deviceId})"
             } else {
                 curDevice?.deviceName

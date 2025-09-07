@@ -4,9 +4,8 @@ import org.apache.tools.ant.taskdefs.condition.Os
 
 android {
 	compileSdkVersion rootProject.ext.versionCompiler
-	buildToolsVersion rootProject.ext.versionBuildTool
-
-	compileOptions {
+	ndkVersion rootProject.ext.ndkVersion
+    compileOptions {
 		sourceCompatibility rootProject.ext.javaSourceCompatibility
 		targetCompatibility rootProject.ext.javaTargetCompatibility
 	}
@@ -16,14 +15,6 @@ android {
 		targetSdkVersion rootProject.ext.versionTarget
     }
 
-	lintOptions {
-		checkReleaseBuilds false
-		// Or, if you prefer, you can continue to check for errors in release builds,
-		// but continue the build even when errors are found:
-		abortOnError false
-		// The demo app does not have translations.
-		disable 'MissingTranslation'
-	}
 
     buildTypes {
         release {
@@ -31,9 +22,15 @@ android {
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.txt'
         }
     }
+    namespace 'com.jiangdg.uvccamera'
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+        disable 'MissingTranslation'
+    }
 }
 
-tasks.withType(JavaCompile) {
+tasks.withType(JavaCompile).configureEach {
 	compileTask -> compileTask.dependsOn ndkBuild
 }
 
@@ -53,13 +50,13 @@ String getNdkBuildPath() {
 	return ndkBuildPath
 }
 
-task ndkBuild(type: Exec, description: 'Compile JNI source via NDK') {
+tasks.register('ndkBuild', Exec) {
 	println('executing ndkBuild')
 	def ndkBuildPath = getNdkBuildPath();
 	commandLine ndkBuildPath, '-j8', '-C', file('src/main').absolutePath
 }
 
-task ndkClean(type: Exec, description: 'clean JNI libraries') {
+tasks.register('ndkClean', Exec) {
 	println('executing ndkBuild clean')
 	def ndkBuildPath = getNdkBuildPath();
 	commandLine ndkBuildPath, 'clean', '-C', file('src/main').absolutePath
