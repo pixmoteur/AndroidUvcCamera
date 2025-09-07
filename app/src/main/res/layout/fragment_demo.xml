@@ -58,11 +58,12 @@
     <ImageView
         android:id="@+id/cameraTypeBtn"
         style="@style/Camera2TopButtonStyle"
-        android:src="@mipmap/camera_toolbar_type"
+        android:src="@mipmap/logo"
         app:layout_constraintBottom_toTopOf="@id/toolbarBottomBarrier"
         app:layout_constraintEnd_toStartOf="@id/voiceBtn"
         app:layout_constraintStart_toEndOf="@id/effects_btn"
-        app:layout_constraintTop_toTopOf="@id/toolbarBg"/>
+        app:layout_constraintTop_toTopOf="@id/toolbarBg"
+        app:tint="@color/white" />
 
     <ImageView
         android:id="@+id/voiceBtn"
@@ -126,8 +127,8 @@
 
     <ImageView
         android:id="@+id/lensFacingBtn1"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
+        android:layout_width="42dp"
+        android:layout_height="42dp"
         android:scaleType="centerCrop"
         android:src="@mipmap/camera_switch"
         app:layout_constraintBottom_toBottomOf="@+id/captureBtn"
