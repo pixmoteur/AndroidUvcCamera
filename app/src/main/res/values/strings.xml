@@ -2,7 +2,7 @@
     <string name="app_name" translatable="false">PIXMOTEUR</string>
     <string name="permission_tip" translatable="false">You have already denied permission access. Go to the Settings page to turn on permissions</string>
     <string name="dialog_contact_title" translatable="false">Contact me:</string>
-    <string name="dialog_contact_message" translatable="false">p.wang@outlook.com\n\n❤ version: %s</string>
+    <string name="dialog_contact_message" translatable="false">Email: info@pixmotuer.com\n\n❤ Version: %s</string>
     <string name="video" translatable="false">video</string>
     <string name="audio" translatable="false">audio</string>
     <string name="photo" translatable="false">photo</string>
