@@ -2,7 +2,6 @@
 <androidx.constraintlayout.widget.ConstraintLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
@@ -13,13 +12,16 @@
         android:background="@color/black"
         app:layout_constraintBottom_toTopOf="@+id/modeSwitchLayout"
         app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.0"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/toolbarBg"/>
+        app:layout_constraintTop_toBottomOf="@+id/toolbarBg"
+        app:layout_constraintVertical_bias="1.0" />
 
     <ImageView
         android:id="@+id/uvcLogoIv"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:contentDescription="@string/uvc"
         android:src="@mipmap/ic_uvc"
         android:visibility="visible"
         app:layout_constraintBottom_toTopOf="@+id/modeSwitchLayout"
@@ -39,6 +41,7 @@
     <ImageView
         android:id="@+id/settingsBtn"
         style="@style/Camera2TopButtonStyle"
+        android:contentDescription="@string/toolbar_more"
         android:src="@mipmap/camera_toolbar_more"
         app:layout_constraintBottom_toBottomOf="@+id/toolbarBg"
         app:layout_constraintEnd_toStartOf="@id/effects_btn"
@@ -49,6 +52,7 @@
     <ImageView
         android:id="@+id/effects_btn"
         style="@style/Camera2TopButtonStyle"
+        android:contentDescription="@string/toolbar_filter"
         android:src="@mipmap/camera_toolbar_filter"
         app:layout_constraintBottom_toBottomOf="@+id/toolbarBg"
         app:layout_constraintEnd_toStartOf="@id/cameraTypeBtn"
@@ -58,16 +62,17 @@
     <ImageView
         android:id="@+id/cameraTypeBtn"
         style="@style/Camera2TopButtonStyle"
-        android:src="@mipmap/logo"
+        android:contentDescription="@string/app_logo"
+        android:src="@mipmap/ic_launcher"
         app:layout_constraintBottom_toTopOf="@id/toolbarBottomBarrier"
         app:layout_constraintEnd_toStartOf="@id/voiceBtn"
         app:layout_constraintStart_toEndOf="@id/effects_btn"
-        app:layout_constraintTop_toTopOf="@id/toolbarBg"
-        app:tint="@color/white" />
+        app:layout_constraintTop_toTopOf="@id/toolbarBg" />
 
     <ImageView
         android:id="@+id/voiceBtn"
         style="@style/Camera2TopButtonStyle"
+        android:contentDescription="@string/voice_off"
         android:src="@mipmap/camera_voice_off"
         app:layout_constraintBottom_toBottomOf="@+id/toolbarBg"
         app:layout_constraintEnd_toStartOf="@id/resolutionBtn"
@@ -77,6 +82,7 @@
     <ImageView
         android:id="@+id/resolutionBtn"
         style="@style/Camera2TopButtonStyle"
+        android:contentDescription="@string/camera_resolution"
         android:src="@mipmap/camera_resolution"
         app:layout_constraintBottom_toBottomOf="@+id/toolbarBg"
         app:layout_constraintEnd_toEndOf="@id/toolbarBg"
@@ -126,9 +132,10 @@
         app:layout_constraintTop_toTopOf="@+id/captureBtn" />
 
     <ImageView
-        android:id="@+id/lensFacingBtn1"
+        android:id="@+id/lens_facing_btn"
         android:layout_width="42dp"
         android:layout_height="42dp"
+        android:contentDescription="@string/switch_other_camera"
         android:scaleType="centerCrop"
         android:src="@mipmap/camera_switch"
         app:layout_constraintBottom_toBottomOf="@+id/captureBtn"
@@ -159,12 +166,12 @@
             android:id="@+id/takePictureModeTv"
             android:layout_width="wrap_content"
             android:layout_height="0dp"
-            android:drawableBottom="@drawable/camera_bottom_dot_transparent"
             android:drawablePadding="1dp"
             android:gravity="center"
-            android:text="photo"
+            android:text="@string/photo"
             android:textColor="@color/white"
             android:textSize="14sp"
+            app:drawableBottomCompat="@drawable/camera_bottom_dot_transparent"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@id/recordVideoModeTv"
             app:layout_constraintStart_toStartOf="parent"
@@ -175,11 +182,11 @@
             android:layout_width="wrap_content"
             android:layout_height="0dp"
             android:layout_marginStart="20dp"
-            android:drawableBottom="@drawable/camera_bottom_dot_transparent"
             android:gravity="center"
-            android:text="video"
+            android:text="@string/video"
             android:textColor="@color/white"
             android:textSize="14sp"
+            app:drawableBottomCompat="@drawable/camera_bottom_dot_transparent"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toEndOf="@id/takePictureModeTv"
             app:layout_constraintTop_toTopOf="parent" />
@@ -189,12 +196,12 @@
             android:layout_width="wrap_content"
             android:layout_height="0dp"
             android:layout_marginStart="20dp"
-            android:drawableBottom="@drawable/camera_bottom_dot_transparent"
             android:gravity="center"
-            android:text="audio"
+            android:text="@string/audio"
             android:textColor="@color/white"
             android:textSize="14sp"
             android:visibility="gone"
+            app:drawableBottomCompat="@drawable/camera_bottom_dot_transparent"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toEndOf="@id/recordVideoModeTv"
             app:layout_constraintTop_toTopOf="parent" />
@@ -214,6 +221,7 @@
             android:id="@+id/recStateIv"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:contentDescription="@string/rec_red_point"
             android:src="@drawable/camera_rec_red_point"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@id/recTimeTv"
@@ -226,7 +234,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="5dp"
             android:gravity="center"
-            android:text="00:00"
+            android:text="@string/time"
             android:textColor="@color/white"
             android:textSize="20sp"
             app:layout_constraintBottom_toBottomOf="parent"
@@ -244,6 +252,20 @@
         android:textColor="@color/white"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="@+id/cameraViewContainer" />
+
+    <ImageView
+        android:id="@+id/rotateBtn"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginEnd="8dp"
+        android:contentDescription="@string/change"
+        android:src="@drawable/camera_rotate"
+        android:background="@color/black"
+        android:padding="12dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="@+id/cameraViewContainer"
+        app:tint="@color/white" />
 
     <SeekBar
         android:id="@+id/brightnessSb"

@@ -25,7 +25,6 @@ import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Typeface
 import android.hardware.usb.UsbDevice
-import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.provider.MediaStore
@@ -36,6 +35,7 @@ import android.view.ViewGroup
 import android.widget.PopupWindow
 import android.widget.SeekBar
 import android.widget.TextView
+import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.content.ContextCompat
 import androidx.core.view.children
 import androidx.core.widget.TextViewCompat
@@ -46,7 +46,6 @@ import com.jiangdg.ausbc.MultiCameraClient
 import com.jiangdg.ausbc.base.BaseBottomDialog
 import com.jiangdg.ausbc.base.CameraFragment
 import com.jiangdg.ausbc.callback.ICameraStateCallBack
-import com.jiangdg.demo.databinding.FragmentDemoBinding
 import com.jiangdg.ausbc.callback.ICaptureCallBack
 import com.jiangdg.ausbc.callback.IPlayCallBack
 import com.jiangdg.ausbc.camera.CameraUVC
@@ -54,19 +53,29 @@ import com.jiangdg.ausbc.render.effect.EffectBlackWhite
 import com.jiangdg.ausbc.render.effect.EffectSoul
 import com.jiangdg.ausbc.render.effect.EffectZoom
 import com.jiangdg.ausbc.render.effect.bean.CameraEffect
-import com.jiangdg.ausbc.utils.*
+import com.jiangdg.ausbc.render.env.RotateType
+import com.jiangdg.ausbc.utils.Logger
+import com.jiangdg.ausbc.utils.MediaUtils
+import com.jiangdg.ausbc.utils.ToastUtils
+import com.jiangdg.ausbc.utils.Utils
 import com.jiangdg.ausbc.utils.bus.BusKey
 import com.jiangdg.ausbc.utils.bus.EventBus
-import com.jiangdg.utils.imageloader.ILoader
-import com.jiangdg.utils.imageloader.ImageLoaders
-import com.jiangdg.ausbc.widget.*
+import com.jiangdg.ausbc.widget.AspectRatioTextureView
+import com.jiangdg.ausbc.widget.CaptureMediaView
+import com.jiangdg.ausbc.widget.IAspectRatio
+import com.jiangdg.ausbc.widget.PreviewImageView
+import com.jiangdg.ausbc.widget.TipView
 import com.jiangdg.demo.EffectListDialog.Companion.KEY_ANIMATION
 import com.jiangdg.demo.EffectListDialog.Companion.KEY_FILTER
 import com.jiangdg.demo.databinding.DialogMoreBinding
+import com.jiangdg.demo.databinding.FragmentDemoBinding
 import com.jiangdg.utils.MMKVUtils
+import com.jiangdg.utils.imageloader.ILoader
+import com.jiangdg.utils.imageloader.ImageLoaders
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import java.util.*
+import java.util.Timer
+import java.util.TimerTask
 
 /** CameraFragment Usage Demo
  *
@@ -136,7 +145,7 @@ class DemoFragment : CameraFragment(), View.OnClickListener, CaptureMediaView.On
                     mViewBinding.modeSwitchLayout.visibility = View.VISIBLE
                     mViewBinding.toolbarGroup.visibility = View.VISIBLE
                     mViewBinding.albumPreviewIv.visibility = View.VISIBLE
-                    mViewBinding.lensFacingBtn1.visibility = View.VISIBLE
+                    mViewBinding.lensFacingBtn.visibility = View.VISIBLE
                     mViewBinding.recTimerLayout.visibility = View.GONE
                     mViewBinding.recTimeTv.text = calculateTime(0, 0)
                 }
@@ -151,7 +160,7 @@ class DemoFragment : CameraFragment(), View.OnClickListener, CaptureMediaView.On
 
     override fun initView() {
         super.initView()
-        mViewBinding.lensFacingBtn1.setOnClickListener(this)
+        mViewBinding.lensFacingBtn.setOnClickListener(this)
         mViewBinding.effectsBtn.setOnClickListener(this)
         mViewBinding.cameraTypeBtn.setOnClickListener(this)
         mViewBinding.settingsBtn.setOnClickListener(this)
@@ -159,20 +168,22 @@ class DemoFragment : CameraFragment(), View.OnClickListener, CaptureMediaView.On
         mViewBinding.resolutionBtn.setOnClickListener(this)
         mViewBinding.albumPreviewIv.setOnClickListener(this)
         mViewBinding.captureBtn.setOnViewClickListener(this)
+        mViewBinding.rotateBtn.setOnClickListener(this)
         mViewBinding.albumPreviewIv.setTheme(PreviewImageView.Theme.DARK)
         switchLayoutClick()
     }
 
     override fun initData() {
         super.initData()
-        EventBus.with<Int>(BusKey.KEY_FRAME_RATE).observe(this, {
+        EventBus.with<Int>(BusKey.KEY_FRAME_RATE).observe(this) {
+            @SuppressLint("SetTextI18n")
             mViewBinding.frameRateTv.text = "frame rate:  $it fps"
-        })
+        }
 
-        EventBus.with<Boolean>(BusKey.KEY_RENDER_READY).observe(this, { ready ->
-            if (! ready) return@observe
+        EventBus.with<Boolean>(BusKey.KEY_RENDER_READY).observe(this) { ready ->
+            if (!ready) return@observe
             getDefaultEffect()?.apply {
-                when(getClassifyId()) {
+                when (getClassifyId()) {
                     CameraEffect.CLASSIFY_ID_FILTER -> {
                         // check if need to set anim
                         val animId = MMKVUtils.getInt(KEY_ANIMATION, -99)
@@ -200,6 +211,7 @@ class DemoFragment : CameraFragment(), View.OnClickListener, CaptureMediaView.On
                         }
                         MMKVUtils.set(KEY_FILTER, getId())
                     }
+
                     CameraEffect.CLASSIFY_ID_ANIMATION -> {
                         // check if need to set filter
                         val filterId = MMKVUtils.getInt(KEY_ANIMATION, -99)
@@ -227,10 +239,11 @@ class DemoFragment : CameraFragment(), View.OnClickListener, CaptureMediaView.On
                         }
                         MMKVUtils.set(KEY_ANIMATION, getId())
                     }
+
                     else -> throw IllegalStateException("Unsupported classify")
                 }
             }
-        })
+        }
     }
 
     override fun onCameraState(
@@ -350,16 +363,16 @@ class DemoFragment : CameraFragment(), View.OnClickListener, CaptureMediaView.On
                 mViewBinding.modeSwitchLayout.visibility = View.GONE
                 mViewBinding.toolbarGroup.visibility = View.GONE
                 mViewBinding.albumPreviewIv.visibility = View.GONE
-                mViewBinding.lensFacingBtn1.visibility = View.GONE
+                mViewBinding.lensFacingBtn.visibility = View.GONE
                 mViewBinding.recTimerLayout.visibility = View.VISIBLE
-                startMediaTimer()
+                startRecTimer()
             }
 
             override fun onError(error: String?) {
                 ToastUtils.show(error ?: "未知异常")
                 isCapturingVideoOrAudio = false
                 mViewBinding.captureBtn.setCaptureVideoState(CaptureMediaView.CaptureVideoState.UNDO)
-                stopMediaTimer()
+                stopRecTimer()
             }
 
             override fun onComplete(path: String?) {
@@ -368,9 +381,9 @@ class DemoFragment : CameraFragment(), View.OnClickListener, CaptureMediaView.On
                 mViewBinding.modeSwitchLayout.visibility = View.VISIBLE
                 mViewBinding.toolbarGroup.visibility = View.VISIBLE
                 mViewBinding.albumPreviewIv.visibility = View.VISIBLE
-                mViewBinding.lensFacingBtn1.visibility = View.VISIBLE
+                mViewBinding.lensFacingBtn.visibility = View.VISIBLE
                 mViewBinding.recTimerLayout.visibility = View.GONE
-                stopMediaTimer()
+                stopRecTimer()
                 ToastUtils.show(path ?: "error")
             }
 
@@ -389,16 +402,16 @@ class DemoFragment : CameraFragment(), View.OnClickListener, CaptureMediaView.On
                 mViewBinding.modeSwitchLayout.visibility = View.GONE
                 mViewBinding.toolbarGroup.visibility = View.GONE
                 mViewBinding.albumPreviewIv.visibility = View.GONE
-                mViewBinding.lensFacingBtn1.visibility = View.GONE
+                mViewBinding.lensFacingBtn.visibility = View.GONE
                 mViewBinding.recTimerLayout.visibility = View.VISIBLE
-                startMediaTimer()
+                startRecTimer()
             }
 
             override fun onError(error: String?) {
                 ToastUtils.show(error ?: "未知异常")
                 isCapturingVideoOrAudio = false
                 mViewBinding.captureBtn.setCaptureVideoState(CaptureMediaView.CaptureVideoState.UNDO)
-                stopMediaTimer()
+                stopRecTimer()
             }
 
             override fun onComplete(path: String?) {
@@ -408,10 +421,10 @@ class DemoFragment : CameraFragment(), View.OnClickListener, CaptureMediaView.On
                 mViewBinding.modeSwitchLayout.visibility = View.VISIBLE
                 mViewBinding.toolbarGroup.visibility = View.VISIBLE
                 mViewBinding.albumPreviewIv.visibility = View.VISIBLE
-                mViewBinding.lensFacingBtn1.visibility = View.VISIBLE
+                mViewBinding.lensFacingBtn.visibility = View.VISIBLE
                 mViewBinding.recTimerLayout.visibility = View.GONE
                 showRecentMedia(false)
-                stopMediaTimer()
+                stopRecTimer()
             }
 
         })
@@ -451,7 +464,7 @@ class DemoFragment : CameraFragment(), View.OnClickListener, CaptureMediaView.On
         clickAnimation(v!!, object : AnimatorListenerAdapter() {
             override fun onAnimationEnd(animation: Animator?) {
                 when (v) {
-                    mViewBinding.lensFacingBtn1 -> {
+                    mViewBinding.lensFacingBtn -> {
                         getCurrentCamera()?.let { strategy ->
                             if (strategy is CameraUVC) {
                                 showUsbDevicesDialog(getDeviceList(), strategy.getUsbDevice())
@@ -462,8 +475,6 @@ class DemoFragment : CameraFragment(), View.OnClickListener, CaptureMediaView.On
                     mViewBinding.effectsBtn -> {
                         showEffectDialog()
                     }
-                    mViewBinding.cameraTypeBtn -> {
-                    }
                     mViewBinding.settingsBtn -> {
                         showMoreMenu()
                     }
@@ -472,6 +483,15 @@ class DemoFragment : CameraFragment(), View.OnClickListener, CaptureMediaView.On
                     }
                     mViewBinding.resolutionBtn -> {
                         showResolutionDialog()
+                    }
+                    mViewBinding.rotateBtn -> {
+                        // 检查是否处于横屏预览模式
+                        if (isLandscapePreview) {
+                            toggleLandscapePreview() // 退出横屏预览
+                        } else {
+                            // 双击检测实现横屏预览
+                            handleRotateButton()
+                        }
                     }
                     mViewBinding.albumPreviewIv -> {
                         goToGalley()
@@ -607,6 +627,21 @@ class DemoFragment : CameraFragment(), View.OnClickListener, CaptureMediaView.On
         }
     }
 
+    // 处理旋转按钮点击，实现双击横屏预览功能
+    private var lastRotateClickTime: Long = 0
+    private fun handleRotateButton() {
+        val currentTime = System.currentTimeMillis()
+        if (currentTime - lastRotateClickTime < 500) {
+            // 双击事件，切换到横屏预览模式
+            toggleLandscapePreview()
+            lastRotateClickTime = 0
+        } else {
+            // 单击事件，正常旋转
+            rotateCameraPreview()
+            lastRotateClickTime = currentTime
+        }
+    }
+
     private  fun getVersionName(): String? {
         context ?: return null
         val packageManager = requireContext().packageManager
@@ -686,7 +721,7 @@ class DemoFragment : CameraFragment(), View.OnClickListener, CaptureMediaView.On
                 }
             } catch (e: Exception) {
                 activity?.runOnUiThread {
-                    ToastUtils.show("${e.localizedMessage}")
+                    e.localizedMessage?.let { ToastUtils.show(it) }
                 }
                 Logger.e(TAG, "showRecentMedia failed", e)
             }
@@ -769,6 +804,7 @@ class DemoFragment : CameraFragment(), View.OnClickListener, CaptureMediaView.On
         animatorSet.start()
     }
 
+    @SuppressLint("InflateParams")
     private fun showMoreMenu() {
         if (mMoreMenu == null) {
             layoutInflater.inflate(R.layout.dialog_more, null).apply {
@@ -801,17 +837,16 @@ class DemoFragment : CameraFragment(), View.OnClickListener, CaptureMediaView.On
         }
     }
 
-    private fun startMediaTimer() {
-        val pushTask: TimerTask = object : TimerTask() {
+    private fun startRecTimer() {
+        mRecTimer?.cancel()
+        mRecTimer = Timer()
+        val pushTask = object : TimerTask() {
             override fun run() {
-                //秒
                 mRecSeconds++
-                //分
                 if (mRecSeconds >= 60) {
                     mRecSeconds = 0
                     mRecMinute++
                 }
-                //时
                 if (mRecMinute >= 60) {
                     mRecMinute = 0
                     mRecHours++
@@ -824,15 +859,10 @@ class DemoFragment : CameraFragment(), View.OnClickListener, CaptureMediaView.On
                 mMainHandler.sendEmptyMessage(WHAT_START_TIMER)
             }
         }
-        if (mRecTimer != null) {
-            stopMediaTimer()
-        }
-        mRecTimer = Timer()
-        //执行schedule后1s后运行run，之后每隔1s运行run
         mRecTimer?.schedule(pushTask, 1000, 1000)
     }
 
-    private fun stopMediaTimer() {
+    private fun stopRecTimer() {
         if (mRecTimer != null) {
             mRecTimer?.cancel()
             mRecTimer = null
@@ -873,8 +903,78 @@ class DemoFragment : CameraFragment(), View.OnClickListener, CaptureMediaView.On
         return mBuilder.toString()
     }
 
+    private var currentRotateType: RotateType = RotateType.ANGLE_0
+    private var isLandscapePreview = false
+
+    private fun rotateCameraPreview() {
+        // 循环切换旋转角度: 0 -> 90 -> 180 -> 270 -> 0
+        currentRotateType = when (currentRotateType) {
+            RotateType.ANGLE_0 -> RotateType.ANGLE_90
+            RotateType.ANGLE_90 -> RotateType.ANGLE_180
+            RotateType.ANGLE_180 -> RotateType.ANGLE_270
+            RotateType.ANGLE_270 -> RotateType.ANGLE_0
+            else -> RotateType.ANGLE_0
+        }
+        setRotateType(currentRotateType)
+    }
+
+    private fun toggleLandscapePreview() {
+        isLandscapePreview = !isLandscapePreview
+        
+        if (isLandscapePreview) {
+            // 设置横屏旋转
+            setRotateType(RotateType.ANGLE_90)
+            
+            // 调整预览容器的边距，使其填充整个屏幕实现全屏效果
+            val layoutParams = mViewBinding.cameraViewContainer.layoutParams as ConstraintLayout.LayoutParams
+            layoutParams.topMargin = 0
+            layoutParams.bottomMargin = 0
+            layoutParams.startToStart = ConstraintLayout.LayoutParams.PARENT_ID
+            layoutParams.endToEnd = ConstraintLayout.LayoutParams.PARENT_ID
+            layoutParams.topToTop = ConstraintLayout.LayoutParams.PARENT_ID
+            layoutParams.bottomToBottom = ConstraintLayout.LayoutParams.PARENT_ID
+            mViewBinding.cameraViewContainer.layoutParams = layoutParams
+            
+            // 更新按钮图标为退出全屏图标
+            mViewBinding.rotateBtn.setImageResource(R.drawable.camera_fullscreen_exit)
+            
+            // 隐藏所有其他UI控件以实现真正全屏
+            mViewBinding.toolbarGroup.visibility = View.GONE
+            mViewBinding.modeSwitchLayout.visibility = View.GONE
+            mViewBinding.controlPanelLayout.visibility = View.GONE
+            mViewBinding.recTimerLayout.visibility = View.GONE
+            mViewBinding.frameRateTv.visibility = View.GONE
+            mViewBinding.uvcLogoIv.visibility = View.GONE
+        } else {
+            // 恢复之前的旋转状态
+            setRotateType(currentRotateType)
+            
+            // 恢复预览容器的原始约束
+            val layoutParams = mViewBinding.cameraViewContainer.layoutParams as ConstraintLayout.LayoutParams
+            layoutParams.topMargin = 0
+            layoutParams.bottomMargin = 0
+            layoutParams.startToStart = ConstraintLayout.LayoutParams.PARENT_ID
+            layoutParams.endToEnd = ConstraintLayout.LayoutParams.PARENT_ID
+            layoutParams.topToBottom = R.id.toolbarBg
+            layoutParams.bottomToTop = R.id.modeSwitchLayout
+            mViewBinding.cameraViewContainer.layoutParams = layoutParams
+            
+            // 更新按钮图标为正常旋转图标
+            mViewBinding.rotateBtn.setImageResource(R.drawable.camera_fullscreen)
+            
+            // 恢复各控件可见性
+            mViewBinding.toolbarGroup.visibility = View.VISIBLE
+            mViewBinding.modeSwitchLayout.visibility = View.VISIBLE
+            mViewBinding.controlPanelLayout.visibility = View.VISIBLE
+            mViewBinding.frameRateTv.visibility = View.VISIBLE
+            if (!isCameraOpened()) {
+                mViewBinding.uvcLogoIv.visibility = View.VISIBLE
+            }
+        }
+    }
+
     companion object {
-        private const val TAG  = "DemoFragment"
+        private const val TAG = "DemoFragment"
         private const val WHAT_START_TIMER = 0x00
         private const val WHAT_STOP_TIMER = 0x01
     }

@@ -3,4 +3,17 @@
     <string name="permission_tip" translatable="false">You have already denied permission access. Go to the Settings page to turn on permissions</string>
     <string name="dialog_contact_title" translatable="false">Contact me:</string>
     <string name="dialog_contact_message" translatable="false">p.wang@outlook.com\n\n❤ version: %s</string>
+    <string name="video" translatable="false">video</string>
+    <string name="audio" translatable="false">audio</string>
+    <string name="photo" translatable="false">photo</string>
+    <string name="time" translatable="false">00:00</string>
+    <string name="change" translatable="false">change</string>
+    <string name="rec_red_point" translatable="false">Rec Red Point</string>
+    <string name="switch_other_camera" translatable="false">Switch Other Camera</string>
+    <string name="camera_resolution" translatable="false">Camera Resolution</string>
+    <string name="voice_off" translatable="false">Voice Off</string>
+    <string name="app_logo" translatable="false">App Logo</string>
+    <string name="toolbar_filter" translatable="false">Toolbar Filter</string>
+    <string name="toolbar_more" translatable="false">Toolbar More</string>
+    <string name="uvc" translatable="false">UVC</string>
 </resources>

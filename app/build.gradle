@@ -4,6 +4,14 @@ plugins {
 }
 
 android {
+    signingConfigs {
+        release {
+            storeFile file('/Users/luorenjin/AndroidStudioProjects/AndroidUSBCamera/app/cert')
+            storePassword 'pix2025'
+            keyAlias 'android'
+            keyPassword 'pix2025'
+        }
+    }
     compileSdkVersion rootProject.ext.versionCompiler
     defaultConfig {
         applicationId "com.jiangdg.ausbc"
@@ -39,10 +47,22 @@ android {
         viewBinding true
     }
     namespace 'com.jiangdg.demo'
+    ndkVersion ndkVersion
+    buildToolsVersion '29.0.2'
 
     // libuvc module should need set local.properties
     // eg: ndk.dir=D\:\\Developer\\Environment\\AndroidSdks\\ndk\\21.0.6113669
 //    ndkVersion rootProject.ext.ndkVersion
+    
+    applicationVariants.configureEach { variant ->
+        variant.outputs.configureEach {
+            if (variant.buildType.name == "release") {
+                def date = new Date().format('yyyyMMdd-HHmm')
+                def versionName = variant.versionName
+                outputFileName = "pixmoteur-${versionName}-${date}.apk"
+            }
+        }
+    }
 }
 
 dependencies {
